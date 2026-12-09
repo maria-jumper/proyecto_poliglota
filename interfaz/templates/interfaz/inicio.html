@@ -1,0 +1,123 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orquestador Políglota · Agentes IA</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'interfaz/estilos.css' %}">
+</head>
+<body>
+<header class="cabecera">
+  <div>
+    <h1>Orquestador de persistencia políglota</h1>
+    <p>SQL (MySQL / PostgreSQL) → MongoDB · Apache Cassandra · Neo4j, con agentes de IA (Gemini)</p>
+  </div>
+  <div id="motores" class="motores" title="Estado de los contenedores Docker">
+    <span class="pill gris">Comprobando motores…</span>
+  </div>
+</header>
+
+<main class="rejilla">
+  <!-- 1. Carga y previsualización del script ----------------------------- -->
+  <section class="tarjeta" id="seccion-script">
+    <h2><span class="num">1</span> Script SQL</h2>
+    <form id="form-ejecucion" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="fila-controles">
+        <label class="boton secundario">
+          Seleccionar archivo .sql
+          <input type="file" id="archivo" name="archivo" accept=".sql" hidden>
+        </label>
+        <select id="ejemplos" aria-label="Cargar ejemplo">
+          <option value="">— o cargar un ejemplo —</option>
+          {% for e in ejemplos %}<option value="{{ e }}">{{ e }}</option>{% endfor %}
+        </select>
+        <span id="nombre-archivo" class="tenue">Ningún archivo cargado</span>
+      </div>
+      <textarea id="script" name="script" spellcheck="false"
+                placeholder="Carga un archivo .sql o pega aquí el script (MySQL o PostgreSQL)…"></textarea>
+      <div class="fila-controles entre">
+        <span id="info-script" class="tenue">0 líneas</span>
+        <span id="vista-dialecto" class="tenue">Dialecto: —</span>
+      </div>
+
+      <!-- 2. Volumen de datos y ejecución ---------------------------------- -->
+      <h2><span class="num">2</span> Volumen de datos y ejecución</h2>
+      <div class="fila-controles">
+        <label for="registros">Registros sintéticos por tabla</label>
+        <input type="number" id="registros" name="registros" min="{{ min_registros }}" max="{{ max_registros }}" value="5" required>
+        <input type="range" id="registros-rango" min="{{ min_registros }}" max="{{ max_registros }}" value="5" aria-label="Registros por tabla">
+        <span class="tenue">({{ min_registros }}–{{ max_registros }})</span>
+      </div>
+      <p id="error-registros" class="error-campo" hidden></p>
+      <div class="fila-controles">
+        <button type="submit" id="btn-ejecutar" class="boton primario">▶ Ejecutar flujo completo</button>
+        {% if not gemini_configurado %}
+          <span class="pill ambar">Sin GEMINI_API_KEY: la autocorrección no estará disponible</span>
+        {% else %}
+          <span class="pill verde">Gemini: {{ modelo }}</span>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <!-- 3. Panel de ejecución en tiempo real ------------------------------------ -->
+  <section class="tarjeta" id="seccion-ejecucion">
+    <h2><span class="num">3</span> Ejecución en tiempo real</h2>
+    <ol class="fases" id="fases">
+      {% for f in fases %}
+      <li data-fase="{{ f.numero }}" class="pendiente">
+        <span class="icono">{{ f.numero }}</span>
+        <div><strong>{{ f.nombre }}</strong><small>{{ f.agente }}</small></div>
+      </li>
+      {% endfor %}
+    </ol>
+    <div class="barra"><div id="barra-progreso" style="width:0%"></div></div>
+    <div class="fila-controles entre">
+      <span id="estado-texto" class="tenue">En espera</span>
+      <span id="cronometro" class="tenue"></span>
+    </div>
+    <div id="consola" class="consola" aria-live="polite"><div class="tenue">La consola de eventos aparecerá aquí.</div></div>
+  </section>
+
+  <!-- 4. Auditoría y resultados ------------------------------------------- -->
+  <section class="tarjeta ancha" id="seccion-resultados">
+    <h2><span class="num">4</span> Auditoría y resultados</h2>
+    <nav class="pestanas" id="pestanas">
+      <button data-tab="dialecto" class="activa">Dialecto</button>
+      <button data-tab="sql">SQL original vs corregido</button>
+      <button data-tab="esquema">Esquema, PK/FK y poblado</button>
+      <button data-tab="mongo">MongoDB</button>
+      <button data-tab="cassandra">Cassandra</button>
+      <button data-tab="neo4j">Neo4j</button>
+      <button data-tab="consultas">Consultas del script</button>
+    </nav>
+    <div id="panel-dialecto" class="panel activo"><p class="tenue">Ejecuta el flujo para ver los resultados.</p></div>
+    <div id="panel-sql" class="panel"></div>
+    <div id="panel-esquema" class="panel"></div>
+    <div id="panel-mongo" class="panel"></div>
+    <div id="panel-cassandra" class="panel"></div>
+    <div id="panel-neo4j" class="panel"></div>
+    <div id="panel-consultas" class="panel"></div>
+  </section>
+</main>
+
+<footer class="pie">Bases de Datos II · Proyecto final de persistencia políglota · Django</footer>
+
+<script>
+  window.CONFIG = {
+    urlDetectar: "{% url 'interfaz:api_detectar' %}",
+    urlEjecutar: "{% url 'interfaz:api_ejecutar' %}",
+    urlTrabajo: "{% url 'interfaz:api_trabajo' 'ID' %}",
+    urlDescarga: "{% url 'interfaz:descargar_sql' 'ID' %}",
+    urlMotores: "{% url 'interfaz:api_motores' %}",
+    urlEjemplo: "{% url 'interfaz:ejemplo' 'NOMBRE' %}",
+    neo4jUrl: "{{ neo4j_url }}",
+    minRegistros: {{ min_registros }},
+    maxRegistros: {{ max_registros }}
+  };
+</script>
+<script src="{% static 'interfaz/app.js' %}"></script>
+</body>
+</html>

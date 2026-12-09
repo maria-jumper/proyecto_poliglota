@@ -1,0 +1,12 @@
+# Interfaz web
+Django>=5.2
+python-dotenv>=1.0
+# Agentes de IA y validación SQL
+google-genai>=1.0
+sqlglot>=25.0
+Faker>=30.0
+# Conectores de bases de datos
+psycopg2-binary>=2.9.9
+mysql-connector-python>=9.0
+pymongo>=4.8
+neo4j>=5.20

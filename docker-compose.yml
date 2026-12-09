@@ -1,0 +1,74 @@
+# Infraestructura completa del proyecto: 2 motores relacionales (sandbox) + 3 NoSQL.
+# Uso:  docker compose up -d      (Cassandra tarda ~1-2 min en quedar "healthy")
+# Las credenciales se toman del archivo .env (ver .env.example); los valores
+# después de ":-" son solo valores por defecto de desarrollo.
+services:
+  postgres_validador:
+    image: postgres:16-alpine
+    container_name: pg_validador
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secret}
+      POSTGRES_DB: ${POSTGRES_DB:-sandbox}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-sandbox}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mysql_validador:
+    image: mysql:8.0
+    container_name: mysql_validador
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-secret}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-sandbox}
+    ports:
+      - "${MYSQL_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mongo_destino:
+    image: mongo:7
+    container_name: mongo_destino
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  cassandra_destino:
+    image: cassandra:4.1
+    container_name: cassandra_destino
+    environment:
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    restart: unless-stopped
+    ports:
+      - "9042:9042"
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE KEYSPACES' > /dev/null 2>&1"]
+      interval: 15s
+      timeout: 20s
+      retries: 30
+      start_period: 150s   # en Windows/WSL Cassandra puede tardar 2-3 min en aceptar conexiones
+
+  neo4j_destino:
+    image: neo4j:5-community
+    container_name: neo4j_destino
+    environment:
+      NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-secret123}
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
