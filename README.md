@@ -1,3 +1,7 @@
+# Video sustentacion
+link
+https://docs.google.com/videos/d/19BbkxK_hKNffW2BEjyADVPc0-h8qMSSjCyJopA9QjTA/play?usp=sharing
+
 # Orquestador de persistencia políglota con agentes de IA (Django)
 
 Aplicación web en **Django** que recibe un script SQL (MySQL o PostgreSQL), detecta su dialecto, lo valida y corrige con Gemini, crea el esquema en un sandbox Docker, lo puebla con la cantidad exacta de registros que pida el usuario y migra esquema y datos a **MongoDB** (documental), **Apache Cassandra** (columnar) y **Neo4j** (grafos).
