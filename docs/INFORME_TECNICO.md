@@ -31,10 +31,12 @@ Describir: patrones encontrados, puntaje, errores reportados por sqlglot y Docke
 ## 5. Fase 4 – MongoDB
 - Pestaña MongoDB con decisiones embebido/referencia ✅ ![](capturas/03_resultados_mongo.png)
 - MongoDB Compass o mongosh mostrando un documento con subdocumentos embebidos ⬜ `07_compass.png`
+- mongosh: `db.categorias.find().limit(10)` sobre `migracion_poliglota` ✅ ![](capturas/mongo_comprobacion_terminal.png)
 
 ## 6. Fase 5 – Apache Cassandra
 - Pestaña Cassandra (claves de partición y clustering) ✅ ![](capturas/03_resultados_cassandra.png)
 - `cqlsh`: `DESCRIBE KEYSPACE migracion_poliglota;` y un `SELECT ... WHERE <partición> = ...` ⬜ `08_cqlsh.png`
+- cqlsh: `DESCRIBE TABLES;` y `SELECT` por id en `migracion_poliglota` ✅ ![](capturas/cassandra_comprobacion_terminal.png)
 
 ## 7. Fase 6 – Neo4j
 - Pestaña Neo4j ✅ ![](capturas/03_resultados_neo4j.png)
